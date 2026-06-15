@@ -1,0 +1,1570 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#1E2A47">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="DayQuest">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'><rect width='192' height='192' rx='32' fill='%231E2A47'/><text y='130' x='96' text-anchor='middle' font-size='110'>🧭</text></svg>">
+<title>DayQuest</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@600;700&display=swap" rel="stylesheet">
+<style>
+/* ═══════════════════════════════════════════════
+   TOKENS
+═══════════════════════════════════════════════ */
+:root {
+  --cream:   #FBF3E2;
+  --cream2:  #F2E4C9;
+  --navy:    #1E2A47;
+  --navy2:   #3A4A72;
+  --coral:   #EA5A4A;
+  --green:   #3CA66B;
+  --gold:    #F4BD3F;
+  --blue:    #4B86C8;
+  --purple:  #8B5FBF;
+  --teal:    #4FB8C4;
+  --pink:    #E85FA0;
+  --orange:  #F2904A;
+  --muted:   #6E6354;
+  --white:   #FFFFFF;
+  --r:       18px;
+  --r-sm:    12px;
+  --shadow:    4px 4px 0 var(--navy);
+  --shadow-sm: 3px 3px 0 var(--navy);
+  --font-display: 'Fredoka', sans-serif;
+  --font-body:    'Inter', system-ui, sans-serif;
+  --font-mono:    'JetBrains Mono', monospace;
+  --safe-top:    env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+html { height: 100%; }
+body {
+  font-family: var(--font-body);
+  background-color: var(--cream);
+  background-image: radial-gradient(circle, rgba(30,42,71,0.10) 1.1px, transparent 1.1px);
+  background-size: 18px 18px;
+  color: var(--navy);
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+button { font-family: inherit; cursor: pointer; border: none; background: none; color: inherit; }
+input, textarea, select { font-family: inherit; }
+::selection { background: var(--coral); color: white; }
+
+/* ═══════════════════════════════════════════════
+   MASTHEAD
+═══════════════════════════════════════════════ */
+.masthead {
+  flex-shrink: 0;
+  background: var(--cream);
+  border-bottom: 2.5px solid var(--navy);
+  padding-top: var(--safe-top);
+}
+.bunting { display: flex; gap: 3px; height: 16px; padding: 0 10px; border-top: 2px solid var(--navy); margin-top: 2px; }
+.bunting .flag { flex: 1; height: 100%; clip-path: polygon(0 0, 100% 0, 50% 100%); }
+
+.masthead-row {
+  display: flex; align-items: flex-start; justify-content: space-between;
+  padding: 8px 14px 4px;
+}
+.logo {
+  font-family: var(--font-display); font-weight: 700;
+  font-size: 26px; line-height: 1; letter-spacing: -0.5px;
+  color: var(--navy);
+}
+.logo span { color: var(--coral); }
+.tagline {
+  font-family: var(--font-mono); font-size: 9px; font-weight: 700;
+  letter-spacing: 0.14em; color: var(--muted); margin-top: 3px;
+}
+.pills { display: flex; gap: 6px; flex-shrink: 0; }
+.mpill {
+  font-family: var(--font-mono); font-weight: 700; font-size: 11px;
+  padding: 4px 9px; border: 2px solid var(--navy); border-radius: 999px;
+  background: var(--white); box-shadow: 2px 2px 0 var(--navy);
+  white-space: nowrap;
+}
+.mpill.gold { background: #FFF6DD; }
+.mpill.coral { background: #FDE8E5; }
+
+/* NAV TABS */
+.tabs {
+  display: flex; gap: 6px; overflow-x: auto;
+  padding: 10px 14px 12px;
+  scrollbar-width: none;
+}
+.tabs::-webkit-scrollbar { display: none; }
+.tab {
+  font-family: var(--font-display); font-weight: 600; font-size: 13px;
+  padding: 7px 16px; border: 2px solid var(--navy); border-radius: 999px;
+  color: var(--navy); background: var(--white); white-space: nowrap;
+  box-shadow: 2px 2px 0 var(--navy); transition: transform 0.08s;
+  flex-shrink: 0;
+}
+.tab.active { background: var(--navy); color: var(--cream); }
+.tab:active { transform: translate(1px,1px); box-shadow: 1px 1px 0 var(--navy); }
+
+/* ═══════════════════════════════════════════════
+   SCROLL CONTENT
+═══════════════════════════════════════════════ */
+.scroll-content {
+  flex: 1; overflow-y: auto; overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-y: contain;
+  padding: 16px 0 calc(var(--safe-bottom) + 28px);
+}
+.scroll-content::-webkit-scrollbar { display: none; }
+.panel { display: none; }
+.panel.active { display: block; }
+
+/* ═══════════════════════════════════════════════
+   STICKER CARD SYSTEM
+═══════════════════════════════════════════════ */
+.sticker {
+  background: var(--white);
+  border: 2.5px solid var(--navy);
+  border-radius: var(--r);
+  box-shadow: var(--shadow);
+  padding: 18px;
+  margin: 0 14px 16px;
+}
+.sticker.flush { padding: 0; overflow: hidden; }
+.sticker.tight { padding: 14px; }
+
+/* Typography */
+.display-title {
+  font-family: var(--font-display); font-weight: 700;
+  font-size: 24px; line-height: 1.18; color: var(--navy);
+}
+.muted-text { font-size: 13px; color: var(--muted); line-height: 1.6; margin-top: 6px; }
+.section-label {
+  font-family: var(--font-mono); font-size: 10px; font-weight: 700;
+  letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted);
+  margin: 0 14px 10px; display: flex; align-items: center; gap: 8px;
+}
+.section-label .ln { flex: 1; height: 2px; background: var(--navy); opacity: 0.12; }
+
+/* chips */
+.chip-row { display: flex; gap: 6px; flex-wrap: wrap; }
+.chip {
+  font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 999px;
+  border: 2px solid var(--navy); background: var(--cream); color: var(--navy);
+  white-space: nowrap;
+}
+.chip-btn {
+  font-family: var(--font-display); font-weight: 600; font-size: 12px;
+  padding: 6px 14px; border-radius: 999px; border: 2px solid var(--navy);
+  background: var(--white); color: var(--navy); box-shadow: 2px 2px 0 var(--navy);
+}
+.chip-btn.danger { color: var(--coral); border-color: var(--coral); box-shadow: 2px 2px 0 var(--coral); }
+.chip-btn:active { transform: translate(1px,1px); box-shadow: 1px 1px 0 var(--navy); }
+
+/* big button */
+.big-btn {
+  width: 100%; padding: 16px; margin-top: 14px;
+  font-family: var(--font-display); font-weight: 700; font-size: 16px;
+  color: var(--cream); background: var(--navy);
+  border: 2.5px solid var(--navy); border-radius: var(--r-sm);
+  box-shadow: 3px 3px 0 rgba(30,42,71,0.3); letter-spacing: 0.01em;
+  transition: transform 0.08s;
+}
+.big-btn:active { transform: translate(2px,2px); box-shadow: 1px 1px 0 rgba(30,42,71,0.3); }
+
+/* link-style buttons */
+.link-btn {
+  font-family: var(--font-body); font-size: 12px; font-weight: 700;
+  text-decoration: underline; color: var(--navy);
+}
+
+/* ═══════════════════════════════════════════════
+   FOCUS TAB
+═══════════════════════════════════════════════ */
+.focus-card {
+  background: var(--coral); color: var(--white);
+  position: relative; overflow: hidden;
+}
+.focus-card::before {
+  content: '🎯'; position: absolute; top: -18px; right: -14px;
+  font-size: 90px; opacity: 0.12; transform: rotate(15deg);
+}
+.focus-eyebrow {
+  font-family: var(--font-mono); font-size: 11px; font-weight: 700;
+  letter-spacing: 0.1em; text-transform: uppercase;
+  color: rgba(255,255,255,0.85); margin-bottom: 8px; position: relative; z-index: 1;
+}
+.focus-task-title {
+  font-family: var(--font-display); font-weight: 700; font-size: 27px;
+  line-height: 1.2; margin-bottom: 8px; position: relative; z-index: 1;
+}
+.focus-note { font-size: 13.5px; line-height: 1.55; opacity: 0.95; margin-bottom: 12px; position: relative; z-index: 1; }
+.focus-card .chip-row { position: relative; z-index: 1; }
+.focus-card .chip { background: rgba(255,255,255,0.16); border-color: rgba(255,255,255,0.55); color: var(--white); }
+.focus-card .big-btn { background: var(--navy); border-color: var(--navy); }
+
+.focus-links {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-top: 12px; position: relative; z-index: 1;
+}
+.focus-links button {
+  font-size: 12px; font-weight: 700; color: rgba(255,255,255,0.92);
+  text-decoration: underline;
+}
+.stopwatch-btn {
+  font-family: var(--font-mono) !important; text-decoration: none !important;
+  display: flex; align-items: center; gap: 5px;
+  padding: 5px 10px; border: 2px solid rgba(255,255,255,0.5); border-radius: 999px;
+}
+
+/* hero / onboarding card */
+.hero-card { text-align: center; padding: 28px 20px; }
+.hero-emoji { font-size: 44px; margin-bottom: 8px; }
+.hero-card .display-title { font-size: 22px; }
+.hero-card .muted-text { margin-bottom: 4px; }
+
+/* celebrate card */
+.celebrate { text-align: center; background: var(--gold); }
+.celebrate .display-title { color: var(--navy); }
+.celebrate-emoji { font-size: 48px; margin-bottom: 6px; }
+
+/* mini journey strip */
+.mini-journey-label {
+  font-family: var(--font-mono); font-size: 10px; font-weight: 700;
+  letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted);
+  margin-bottom: 12px;
+}
+.mini-journey-track { display: flex; align-items: center; gap: 0; overflow-x: auto; padding: 4px 2px 8px; }
+.mj-dot {
+  flex-shrink: 0; width: 30px; height: 30px; border-radius: 50%;
+  border: 2.5px solid var(--navy); display: flex; align-items: center; justify-content: center;
+  font-size: 12px; font-weight: 700; font-family: var(--font-mono);
+  background: var(--white); color: var(--navy); cursor: pointer;
+}
+.mj-dot.done { background: var(--green); color: white; border-color: var(--navy); }
+.mj-dot.current { background: var(--coral); color: white; box-shadow: 0 0 0 4px rgba(234,90,74,0.22); }
+.mj-line { flex-shrink: 0; width: 14px; height: 2.5px; background: var(--navy); opacity: 0.18; }
+.mini-journey-foot {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-top: 4px;
+}
+
+/* ═══════════════════════════════════════════════
+   JOURNEY TAB
+═══════════════════════════════════════════════ */
+.goal-header { position: relative; }
+.goal-header-cat {
+  position: absolute; top: 0; left: 0; bottom: 0; width: 8px;
+  border-radius: var(--r) 0 0 var(--r);
+}
+.goal-header-inner { padding-left: 10px; }
+.goal-progress-row { display: flex; align-items: center; gap: 10px; margin-top: 12px; }
+.goal-progress-track { flex: 1; height: 10px; background: var(--cream2); border: 2px solid var(--navy); border-radius: 999px; overflow: hidden; }
+.goal-progress-fill { height: 100%; background: var(--green); transition: width 0.4s cubic-bezier(.34,1.56,.64,1); }
+.goal-progress-pct { font-family: var(--font-mono); font-size: 12px; font-weight: 700; }
+
+#journeySvg { width: 100%; display: block; }
+
+.map-note {
+  font-size: 11px; color: var(--muted); font-weight: 500;
+  padding: 10px 14px 0; text-align: center;
+}
+
+/* milestone rows */
+.ms-list { padding: 4px; }
+.ms-row {
+  display: flex; align-items: flex-start; gap: 10px;
+  padding: 10px 6px; border-bottom: 2px dashed var(--cream2);
+}
+.ms-row:last-child { border-bottom: none; }
+.ms-row.done { opacity: 0.45; }
+.ms-row.done .ms-name { text-decoration: line-through; }
+
+.ms-chk {
+  width: 24px; height: 24px; flex-shrink: 0; margin-top: 1px;
+  border: 2.5px solid var(--navy); border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 13px; font-weight: 700; background: white;
+}
+.ms-row.done .ms-chk { background: var(--green); color: white; }
+.ms-body { flex: 1; min-width: 0; }
+.ms-name { font-size: 14px; font-weight: 600; line-height: 1.35; }
+.ms-meta { display: flex; gap: 5px; margin-top: 5px; flex-wrap: wrap; }
+.ms-tag {
+  font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 999px;
+  border: 1.5px solid var(--navy); color: var(--navy);
+}
+.ms-tag.xp { background: #FFF6DD; }
+.ms-tag.high { background: #FDE8E5; border-color: var(--coral); color: #B33A2D; }
+.ms-tag.medium { background: #FFF6DD; border-color: var(--gold); color: #8A6500; }
+.ms-tag.low { background: #E5F5EC; border-color: var(--green); color: #1F6B45; }
+.ms-actions { display: flex; flex-direction: column; gap: 4px; flex-shrink: 0; }
+.ms-act-btn {
+  font-size: 10px; font-weight: 700; padding: 3px 8px; border-radius: 6px;
+  border: 1.5px solid var(--navy); color: var(--navy); white-space: nowrap;
+}
+.ms-act-btn.x { color: var(--coral); border-color: var(--coral); }
+
+/* add step form */
+.field-in, .field-sel, .field-ta {
+  width: 100%; padding: 11px 12px; margin-bottom: 10px;
+  border: 2px solid var(--navy); border-radius: var(--r-sm);
+  background: var(--cream); font-size: 14px; color: var(--navy);
+  outline: none;
+}
+.field-ta { resize: vertical; min-height: 90px; line-height: 1.6; font-family: var(--font-body); }
+.field-row3 { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 8px; }
+.field-row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.field-lbl {
+  font-family: var(--font-mono); font-size: 9px; font-weight: 700;
+  letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted);
+  margin-bottom: 5px; display: block;
+}
+
+/* quests scroller */
+.quests-scroll { display: flex; gap: 12px; overflow-x: auto; padding: 4px 14px 8px; }
+.quest-card {
+  flex-shrink: 0; width: 150px; padding: 14px;
+  border: 2.5px solid var(--navy); border-radius: var(--r); background: var(--white);
+  box-shadow: var(--shadow-sm);
+}
+.quest-card.activeq { background: var(--cream2); }
+.quest-card-cat { font-size: 20px; margin-bottom: 6px; }
+.quest-card-title { font-family: var(--font-display); font-weight: 600; font-size: 14px; line-height: 1.25; margin-bottom: 8px; min-height: 36px; }
+.quest-card-bar { height: 6px; border: 1.5px solid var(--navy); border-radius: 999px; overflow: hidden; background: var(--cream2); margin-bottom: 6px; }
+.quest-card-bar-fill { height: 100%; background: var(--green); }
+.quest-card-stat { font-family: var(--font-mono); font-size: 10px; font-weight: 700; color: var(--muted); }
+.quest-card.new-quest {
+  display: flex; align-items: center; justify-content: center; text-align: center;
+  font-family: var(--font-display); font-weight: 600; font-size: 13px;
+  color: var(--navy); border-style: dashed; box-shadow: none;
+}
+
+/* ═══════════════════════════════════════════════
+   JOURNAL TAB
+═══════════════════════════════════════════════ */
+.mood-row { display: flex; gap: 6px; margin-bottom: 14px; }
+.mood-btn {
+  flex: 1; padding: 9px 4px; text-align: center;
+  border: 2px solid var(--navy); border-radius: var(--r-sm); background: var(--cream);
+  box-shadow: 2px 2px 0 var(--navy);
+}
+.mood-btn .em { font-size: 19px; display: block; line-height: 1; margin-bottom: 2px; }
+.mood-btn .lb { font-size: 9px; font-weight: 700; text-transform: uppercase; color: var(--muted); }
+.mood-btn.sel { background: var(--navy); }
+.mood-btn.sel .lb { color: var(--cream); }
+.mood-btn.sel .em { filter: brightness(1.3); }
+
+.j-textarea {
+  width: 100%; min-height: 140px; padding: 12px;
+  border: 2px solid var(--navy); border-radius: var(--r-sm); background: var(--cream);
+  font-family: var(--font-body); font-size: 14.5px; line-height: 1.7; color: var(--navy);
+  resize: vertical; outline: none; margin-bottom: 12px;
+}
+.j-textarea::placeholder { color: #A89B85; }
+
+.j-btn-row { display: flex; gap: 8px; flex-wrap: wrap; }
+.btn-outline {
+  display: inline-flex; align-items: center; gap: 5px; flex: 1;
+  justify-content: center;
+  padding: 11px 14px; border: 2.5px solid var(--navy); border-radius: var(--r-sm);
+  color: var(--navy); background: var(--white); box-shadow: 3px 3px 0 var(--navy);
+  font-family: var(--font-display); font-weight: 600; font-size: 13px;
+}
+.btn-outline.ai { background: var(--purple); color: white; border-color: var(--navy); }
+.btn-outline:active { transform: translate(2px,2px); box-shadow: 1px 1px 0 var(--navy); }
+.btn-outline:disabled { opacity: 0.5; }
+
+.ai-box {
+  margin-top: 12px; padding: 14px; border: 2.5px solid var(--navy);
+  border-radius: var(--r-sm); background: #F3ECFF; box-shadow: var(--shadow-sm);
+  font-size: 13px; line-height: 1.7; white-space: pre-wrap;
+}
+.ai-box-label { font-family: var(--font-mono); font-size: 10px; font-weight: 700; letter-spacing: 0.1em; color: var(--purple); margin-bottom: 8px; text-transform: uppercase; }
+.ai-box.loading { color: var(--muted); font-style: italic; }
+
+.entry-item { padding: 12px 0; border-bottom: 2px dashed var(--cream2); }
+.entry-item:last-child { border-bottom: none; }
+.entry-top { display: flex; align-items: center; gap: 8px; margin-bottom: 5px; }
+.entry-date { font-family: var(--font-mono); font-size: 10px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+.entry-mood-em { font-size: 15px; }
+.entry-stat { margin-left: auto; font-family: var(--font-mono); font-size: 9px; color: var(--muted); }
+.entry-text { font-size: 13px; line-height: 1.6; }
+
+/* ═══════════════════════════════════════════════
+   STATS TAB
+═══════════════════════════════════════════════ */
+.chart-title {
+  font-family: var(--font-mono); font-size: 10px; font-weight: 700;
+  text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted); margin-bottom: 14px;
+}
+.bar-chart-row { display: flex; align-items: flex-end; gap: 6px; height: 80px; }
+.bc-col { display: flex; flex-direction: column; align-items: center; gap: 4px; flex: 1; }
+.bc-bar { width: 100%; border-radius: 4px 4px 0 0; min-height: 3px; border: 2px solid var(--navy); transition: height 0.4s; }
+.bc-val { font-family: var(--font-mono); font-size: 9px; font-weight: 700; }
+.bc-lbl { font-size: 10px; font-weight: 700; color: var(--muted); }
+
+.heatmap-grid { display: grid; grid-template-columns: repeat(14,1fr); gap: 4px; }
+.hm-cell { aspect-ratio: 1; border-radius: 3px; border: 1.5px solid var(--navy); background: var(--cream2); }
+
+.cat-row { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+.cat-row-icon { font-size: 16px; width: 22px; text-align: center; }
+.cat-row-name { font-size: 12px; font-weight: 700; min-width: 70px; }
+.cat-bar-track { flex: 1; height: 8px; border: 2px solid var(--navy); border-radius: 999px; overflow: hidden; background: var(--cream2); }
+.cat-bar-fill { height: 100%; }
+.cat-row-stat { font-family: var(--font-mono); font-size: 11px; font-weight: 700; color: var(--muted); min-width: 36px; text-align: right; }
+
+.ach-row {
+  display: flex; align-items: center; gap: 10px; padding: 10px 0;
+  border-bottom: 2px dashed var(--cream2);
+}
+.ach-row:last-child { border-bottom: none; }
+.ach-row.locked { opacity: 0.4; }
+.ach-em { font-size: 22px; flex-shrink: 0; }
+.ach-info { flex: 1; }
+.ach-name { font-size: 13px; font-weight: 700; }
+.ach-desc { font-size: 11px; color: var(--muted); margin-top: 1px; }
+.ach-badge {
+  font-family: var(--font-mono); font-size: 9px; font-weight: 700; letter-spacing: 0.05em;
+  padding: 3px 8px; border-radius: 999px; border: 1.5px solid var(--navy); text-transform: uppercase;
+}
+.ach-badge.earned { background: var(--green); color: white; border-color: var(--navy); }
+
+/* ═══════════════════════════════════════════════
+   MODALS
+═══════════════════════════════════════════════ */
+.modal-overlay {
+  position: fixed; inset: 0; z-index: 100;
+  background: rgba(30,42,71,0.45); backdrop-filter: blur(2px);
+  display: flex; align-items: flex-end;
+  opacity: 0; pointer-events: none; transition: opacity 0.18s;
+}
+.modal-overlay.open { opacity: 1; pointer-events: all; }
+.modal-sheet {
+  width: 100%; background: var(--cream);
+  border-radius: 22px 22px 0 0; border-top: 3px solid var(--navy);
+  padding: 20px 18px calc(var(--safe-bottom) + 22px);
+  transform: translateY(24px); transition: transform 0.2s;
+  max-height: 88vh; overflow-y: auto;
+}
+.modal-overlay.open .modal-sheet { transform: translateY(0); }
+.sheet-handle { width: 40px; height: 4px; background: var(--navy); opacity: 0.25; border-radius: 4px; margin: 0 auto 16px; }
+.sheet-title { font-family: var(--font-display); font-weight: 700; font-size: 21px; margin-bottom: 16px; }
+.sheet-btns { display: flex; gap: 8px; margin-top: 6px; }
+.sheet-cancel {
+  padding: 13px 18px; font-family: var(--font-display); font-weight: 600; font-size: 13px;
+  color: var(--muted);
+}
+
+/* change-focus list */
+.cf-row {
+  display: flex; align-items: center; gap: 10px; padding: 12px;
+  border: 2px solid var(--navy); border-radius: var(--r-sm); margin-bottom: 8px; background: var(--white);
+}
+.cf-row:active { background: var(--cream2); }
+.cf-num {
+  width: 26px; height: 26px; border-radius: 50%; border: 2px solid var(--navy);
+  display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; font-family: var(--font-mono); flex-shrink: 0;
+}
+.cf-name { font-size: 13px; font-weight: 600; flex: 1; }
+
+/* ═══════════════════════════════════════════════
+   XP POP + CONFETTI
+═══════════════════════════════════════════════ */
+@keyframes xprise { 0%{opacity:1;transform:translateY(0) scale(1)} 100%{opacity:0;transform:translateY(-60px) scale(1.3)} }
+.xp-pop {
+  position: fixed; z-index: 999; pointer-events: none;
+  font-family: var(--font-display); font-size: 15px; font-weight: 700;
+  color: var(--navy); background: var(--gold); padding: 4px 10px; border-radius: 999px;
+  border: 2px solid var(--navy); animation: xprise 0.85s ease-out forwards;
+}
+@keyframes confetti-fall {
+  0% { transform: translateY(-10px) rotate(0deg); opacity: 1; }
+  100% { transform: translateY(110px) rotate(420deg); opacity: 0; }
+}
+.confetti-piece { position: fixed; width: 9px; height: 9px; pointer-events: none; z-index: 999; animation: confetti-fall 0.9s ease-out forwards; }
+
+@keyframes pulse-ring { 0% { r: 22; opacity: 0.45; } 100% { r: 36; opacity: 0; } }
+.pulse-ring { animation: pulse-ring 1.7s ease-out infinite; }
+
+/* ═══════════════════════════════════════════════
+   INSTALL BANNER + EMPTY STATES
+═══════════════════════════════════════════════ */
+.install-banner {
+  position: fixed; bottom: calc(var(--safe-bottom) + 14px); left: 14px; right: 14px;
+  background: var(--navy); color: var(--cream);
+  border: 2.5px solid var(--navy); border-radius: var(--r); padding: 12px 14px;
+  display: flex; align-items: center; gap: 10px; z-index: 60; box-shadow: var(--shadow);
+}
+.install-banner.hidden { display: none; }
+.install-text { flex: 1; font-size: 12px; font-weight: 500; line-height: 1.4; }
+.install-text strong { font-weight: 700; font-size: 13px; }
+.install-btn {
+  background: var(--gold); color: var(--navy); font-family: var(--font-display);
+  font-size: 11px; font-weight: 700; padding: 7px 12px; border-radius: 999px; white-space: nowrap;
+  border: 2px solid var(--navy);
+}
+.install-dismiss { color: var(--cream); font-size: 16px; padding: 4px; opacity: 0.7; }
+
+.empty-state { text-align: center; padding: 24px 10px; }
+.empty-state .ei { font-size: 30px; margin-bottom: 8px; }
+.empty-state p { font-size: 12.5px; color: var(--muted); font-weight: 500; line-height: 1.5; }
+</style>
+</head>
+<body>
+
+<!-- INSTALL BANNER -->
+<div class="install-banner hidden" id="installBanner">
+  <div>📲</div>
+  <div class="install-text"><strong>Add to Home Screen</strong><br>Install DayQuest for the full app experience</div>
+  <button class="install-btn" id="installBtn">Install</button>
+  <button class="install-dismiss" onclick="dismissInstall()">✕</button>
+</div>
+
+<!-- MASTHEAD -->
+<header class="masthead">
+  <div class="bunting" id="bunting"></div>
+  <div class="masthead-row">
+    <div>
+      <div class="logo">Day<span>Quest</span></div>
+      <div class="tagline">ONE GOAL · ONE PATH · ONE FOCUS</div>
+    </div>
+    <div class="pills">
+      <div class="mpill coral">🔥 <span id="streakVal">0</span>d</div>
+      <div class="mpill gold">⚡ <span id="xpVal">0</span></div>
+    </div>
+  </div>
+  <nav class="tabs">
+    <button class="tab active" onclick="go('focus',this)">🎯 Focus</button>
+    <button class="tab" onclick="go('journey',this)">🗺️ Journey</button>
+    <button class="tab" onclick="go('journal',this)">📖 Journal</button>
+    <button class="tab" onclick="go('stats',this)">📊 Stats</button>
+  </nav>
+</header>
+
+<!-- SCROLL CONTENT -->
+<div class="scroll-content" id="scrollContent">
+
+  <!-- ── FOCUS ───────────────────────────────────── -->
+  <div class="panel active" id="p-focus">
+    <div id="focusContent"></div>
+  </div>
+
+  <!-- ── JOURNEY ─────────────────────────────────── -->
+  <div class="panel" id="p-journey">
+    <div id="journeyContent"></div>
+  </div>
+
+  <!-- ── JOURNAL ─────────────────────────────────── -->
+  <div class="panel" id="p-journal">
+    <div class="sticker">
+      <div class="display-title" style="font-size:18px;margin-bottom:12px;">How did it go today?</div>
+      <div class="mood-row" id="moodRow">
+        <button class="mood-btn" onclick="pickMood('amazing',this)"><span class="em">🚀</span><span class="lb">Amazing</span></button>
+        <button class="mood-btn" onclick="pickMood('great',this)"><span class="em">😄</span><span class="lb">Great</span></button>
+        <button class="mood-btn" onclick="pickMood('okay',this)"><span class="em">🙂</span><span class="lb">Okay</span></button>
+        <button class="mood-btn" onclick="pickMood('meh',this)"><span class="em">😐</span><span class="lb">Meh</span></button>
+        <button class="mood-btn" onclick="pickMood('tough',this)"><span class="em">😔</span><span class="lb">Tough</span></button>
+      </div>
+      <textarea class="j-textarea" id="jText" placeholder="What did you focus on? What got in the way? What's the next small step?"></textarea>
+      <div class="j-btn-row">
+        <button class="btn-outline" onclick="saveJournal()">💾 Save entry</button>
+        <button class="btn-outline ai" onclick="aiDay()" id="aiDayBtn">✦ Analyze</button>
+      </div>
+      <div id="aiDayOut"></div>
+    </div>
+
+    <div class="section-label"><span>Past entries</span><span class="ln"></span></div>
+    <div class="sticker" id="pastEntries"></div>
+  </div>
+
+  <!-- ── STATS ───────────────────────────────────── -->
+  <div class="panel" id="p-stats">
+    <div class="sticker">
+      <div class="chart-title">XP this week</div>
+      <div class="bar-chart-row" id="weekChart"></div>
+    </div>
+    <div class="sticker">
+      <div class="chart-title">Progress by life area</div>
+      <div id="catBreak"></div>
+    </div>
+    <div class="sticker">
+      <div class="chart-title">28-day activity</div>
+      <div class="heatmap-grid" id="heatmap"></div>
+    </div>
+    <div class="sticker">
+      <div class="chart-title">Achievements</div>
+      <div id="achList"></div>
+    </div>
+    <div class="sticker">
+      <div class="chart-title">AI reviews</div>
+      <div class="j-btn-row">
+        <button class="btn-outline ai" onclick="aiWeek()" id="aiWeekBtn">✦ Weekly review</button>
+        <button class="btn-outline ai" onclick="aiMonth()" id="aiMonthBtn">✦ Monthly audit</button>
+      </div>
+      <div id="aiWeekOut"></div>
+      <div id="aiMonthOut"></div>
+    </div>
+    <div class="sticker">
+      <div class="chart-title">Your data</div>
+      <p class="muted-text" style="margin-top:0;margin-bottom:12px;">Everything is stored on this device. Export a backup anytime, or restore from one.</p>
+      <div class="j-btn-row">
+        <button class="btn-outline" onclick="exportData()">⬇ Export</button>
+        <button class="btn-outline" onclick="document.getElementById('importFile').click()">⬆ Restore</button>
+        <input type="file" id="importFile" accept="application/json" style="display:none" onchange="importData(event)">
+      </div>
+      <div id="dataMsg" style="font-family:var(--font-mono);font-size:11px;color:var(--green);margin-top:8px;font-weight:700;"></div>
+    </div>
+  </div>
+
+</div><!-- /scroll-content -->
+
+<!-- QUEST MODAL (create/edit goal) -->
+<div class="modal-overlay" id="questOverlay">
+  <div class="modal-sheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-title">🧭 New quest</div>
+    <label class="field-lbl">What's the goal?</label>
+    <input class="field-in" id="qTitle" placeholder="e.g. Run a 10K, Launch my shop, Learn Spanish">
+    <div class="field-row2">
+      <div>
+        <label class="field-lbl">Life area</label>
+        <select class="field-sel" id="qCat">
+          <option value="physical">💪 Physical</option>
+          <option value="mental">🧠 Mental</option>
+          <option value="spiritual">🧘 Spiritual</option>
+          <option value="work">💼 Work</option>
+          <option value="business">📈 Business</option>
+          <option value="marketing">📣 Marketing</option>
+          <option value="tech">💻 Tech</option>
+          <option value="education">📚 Education</option>
+        </select>
+      </div>
+      <div>
+        <label class="field-lbl">Target date (opt.)</label>
+        <input class="field-in" type="date" id="qDate" style="margin-bottom:0;">
+      </div>
+    </div>
+    <label class="field-lbl">The path — one step per line</label>
+    <textarea class="field-ta" id="qSteps" placeholder="Write down 1km without stopping
+Run 3km, three times a week
+Run 5km continuously
+Build up to 8km
+Tapering week
+Race-day prep
+Cross the finish line 🏁"></textarea>
+    <div class="sheet-btns">
+      <button class="sheet-cancel" onclick="closeQuestModal()">Cancel</button>
+      <button class="big-btn" style="margin-top:0;" onclick="createQuest()">Start this quest</button>
+    </div>
+  </div>
+</div>
+
+<!-- CHANGE FOCUS MODAL -->
+<div class="modal-overlay" id="cfOverlay">
+  <div class="modal-sheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-title">Change focus</div>
+    <p class="muted-text" style="margin-top:-8px;margin-bottom:14px;">Pick the step you want to tackle next. Everything else can wait.</p>
+    <div id="cfList"></div>
+    <div class="sheet-btns">
+      <button class="sheet-cancel" onclick="closeChangeFocus()">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<script>
+'use strict';
+// ═══════════════════════════════════════════════════════════
+// CONSTANTS
+// ═══════════════════════════════════════════════════════════
+const CAT = {
+  physical:  { icon:'💪', color:'#EA5A4A' },
+  mental:    { icon:'🧠', color:'#8B5FBF' },
+  spiritual: { icon:'🧘', color:'#4FB8C4' },
+  work:      { icon:'💼', color:'#F4BD3F' },
+  business:  { icon:'📈', color:'#4B86C8' },
+  education: { icon:'📚', color:'#3CA66B' },
+  tech:      { icon:'💻', color:'#E85FA0' },
+  marketing: { icon:'📣', color:'#F2904A' },
+};
+const FLAG_COLORS = ['#EA5A4A','#F4BD3F','#4B86C8','#3CA66B','#8B5FBF','#4FB8C4','#E85FA0','#F2904A','#1E2A47','#FBF3E2'];
+const LEVELS = [
+  {name:'Seedling',   xp:100},
+  {name:'Adventurer', xp:250},
+  {name:'Champion',   xp:500},
+  {name:'Legend',     xp:1000},
+  {name:'Mythic',     xp:99999},
+];
+const MOOD_EM = {amazing:'🚀',great:'😄',okay:'🙂',meh:'😐',tough:'😔'};
+const PRI_LABEL = {high:'Must do', medium:'Should do', low:'Nice to do'};
+
+// ═══════════════════════════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════════════════════════
+let S = (() => {
+  try { const r = localStorage.getItem('dq4'); if (r) return JSON.parse(r); } catch(e){}
+  return { goals:[], activeGoalId:null, xp:0, journal:[], dailyXP:{} };
+})();
+
+function save() { try { localStorage.setItem('dq4', JSON.stringify(S)); } catch(e){} }
+
+let selMood = null;
+let swInterval = null, swSeconds = 0, swTaskId = null;
+
+// ═══════════════════════════════════════════════════════════
+// BOOT
+// ═══════════════════════════════════════════════════════════
+document.addEventListener('DOMContentLoaded', () => {
+  if (!S.goals.length) seedGoal();
+  renderBunting();
+  renderAll();
+  setupPWA();
+});
+
+function seedGoal() {
+  S.goals = [{
+    id: 'g'+Date.now(),
+    title: 'Launch my side project',
+    category: 'tech',
+    targetDate: '',
+    milestones: [
+      {id:1,name:'Write the core idea in one sentence',note:'Be brutally specific about who it is for.',time:'15 min',xp:10,priority:'high',done:false},
+      {id:2,name:'List the 3 must-have features (cut everything else)',note:'',time:'20 min',xp:15,priority:'high',done:false},
+      {id:3,name:'Build the core feature — rough version',note:'Ugly is fine. Working is not.',time:'3 hrs',xp:50,priority:'high',done:false},
+      {id:4,name:'Put together a one-page landing site',note:'',time:'1 hr',xp:25,priority:'medium',done:false},
+      {id:5,name:'Show it to 5 people, collect honest feedback',note:'',time:'1 hr',xp:25,priority:'high',done:false},
+      {id:6,name:'Fix the top issue people mentioned',note:'',time:'2 hrs',xp:25,priority:'medium',done:false},
+      {id:7,name:'Ship it publicly 🚀',note:'This is the whole point.',time:'30 min',xp:100,priority:'high',done:false},
+    ]
+  }];
+  S.activeGoalId = S.goals[0].id;
+  save();
+}
+
+// ═══════════════════════════════════════════════════════════
+// HELPERS
+// ═══════════════════════════════════════════════════════════
+function getActiveGoal() {
+  return S.goals.find(g=>g.id===S.activeGoalId) || S.goals[0] || null;
+}
+function getCurrentMilestone(goal) {
+  if (!goal) return null;
+  return goal.milestones.find(m=>!m.done) || null;
+}
+function goalPct(goal) {
+  if (!goal.milestones.length) return 0;
+  return Math.round(goal.milestones.filter(m=>m.done).length / goal.milestones.length * 100);
+}
+function computeStreak() {
+  let streak = 0;
+  let cursor = new Date();
+  if (!(S.dailyXP[cursor.toDateString()] > 0)) cursor.setDate(cursor.getDate()-1);
+  while (S.dailyXP[cursor.toDateString()] > 0) {
+    streak++;
+    cursor.setDate(cursor.getDate()-1);
+  }
+  return streak;
+}
+
+// ═══════════════════════════════════════════════════════════
+// RENDER ALL
+// ═══════════════════════════════════════════════════════════
+function renderAll() {
+  renderPills();
+  renderFocus();
+  renderJourney();
+  renderPastEntries();
+}
+
+function renderBunting() {
+  document.getElementById('bunting').innerHTML =
+    FLAG_COLORS.map(c=>`<div class="flag" style="background:${c}"></div>`).join('');
+}
+
+function renderPills() {
+  document.getElementById('xpVal').textContent = S.xp;
+  document.getElementById('streakVal').textContent = computeStreak();
+}
+
+// ═══════════════════════════════════════════════════════════
+// FOCUS TAB
+// ═══════════════════════════════════════════════════════════
+function renderFocus() {
+  const el = document.getElementById('focusContent');
+  const goal = getActiveGoal();
+
+  if (!goal) {
+    el.innerHTML = `
+      <div class="sticker hero-card">
+        <div class="hero-emoji">🧭</div>
+        <div class="display-title">What's your ONE quest?</div>
+        <p class="muted-text">Pick one goal. We'll map the path and show you exactly what's next — nothing else.</p>
+        <button class="big-btn" onclick="openQuestModal()">Set your quest</button>
+      </div>`;
+    return;
+  }
+
+  const ms = getCurrentMilestone(goal);
+
+  if (!ms) {
+    // goal complete
+    el.innerHTML = `
+      <div class="sticker celebrate">
+        <div class="celebrate-emoji">🏆</div>
+        <div class="display-title">Quest complete!</div>
+        <p class="muted-text">"${esc(goal.title)}" — all ${goal.milestones.length} steps done. That's huge.</p>
+        <button class="big-btn" onclick="openQuestModal()">Start a new quest</button>
+        <button class="link-btn" style="display:block;margin-top:12px;" onclick="go('journey', document.querySelectorAll('.tab')[1])">Add more steps instead →</button>
+      </div>`;
+    renderMiniJourney(goal, null);
+    return;
+  }
+
+  if (swTaskId !== ms.id) { swTaskId = ms.id; swSeconds = 0; clearInterval(swInterval); swInterval = null; }
+
+  const idx = goal.milestones.findIndex(m=>m.id===ms.id);
+  const cat = CAT[goal.category] || {icon:'🧭',color:'#999'};
+
+  el.innerHTML = `
+    <div class="sticker focus-card">
+      <div class="focus-eyebrow">${cat.icon} ${esc(goal.title)} · STEP ${idx+1} OF ${goal.milestones.length}</div>
+      <div class="focus-task-title">${esc(ms.name)}</div>
+      ${ms.note ? `<div class="focus-note">${esc(ms.note)}</div>` : ''}
+      <div class="chip-row">
+        ${ms.time ? `<span class="chip">⏱ ${esc(ms.time)}</span>` : ''}
+        <span class="chip">${PRI_LABEL[ms.priority]}</span>
+        <span class="chip">⚡ +${ms.xp} XP</span>
+      </div>
+      <button class="big-btn" onclick="completeFocus(event)">I did this ✓</button>
+      <div class="focus-links">
+        <button onclick="openChangeFocus()">change focus</button>
+        <button class="stopwatch-btn" id="swToggleBtn" onclick="toggleStopwatch()">▶ <span id="swDisplay">00:00</span></button>
+      </div>
+    </div>`;
+
+  renderMiniJourney(goal, ms.id);
+  updateSwDisplay();
+}
+
+function renderMiniJourney(goal, currentId) {
+  // append a mini journey card after focus card
+  const el = document.getElementById('focusContent');
+  const total = goal.milestones.length;
+  const done = goal.milestones.filter(m=>m.done).length;
+  let dots = '';
+  goal.milestones.forEach((m,i) => {
+    const cls = m.done ? 'done' : (m.id===currentId ? 'current' : '');
+    dots += `<div class="mj-dot ${cls}" onclick="setFocusMilestone('${goal.id}',${m.id})">${m.done?'✓':i+1}</div>`;
+    if (i < total-1) dots += `<div class="mj-line"></div>`;
+  });
+  el.innerHTML += `
+    <div class="sticker">
+      <div class="mini-journey-label">YOUR JOURNEY</div>
+      <div class="mini-journey-track">${dots}</div>
+      <div class="mini-journey-foot">
+        <span class="muted-text" style="margin:0;">${done} of ${total} steps complete</span>
+        <button class="link-btn" onclick="go('journey', document.querySelectorAll('.tab')[1])">See full map →</button>
+      </div>
+    </div>`;
+}
+
+// ── Complete / focus actions ────────────────────────────────
+function completeFocus(e) {
+  const goal = getActiveGoal();
+  if (!goal) return;
+  const ms = getCurrentMilestone(goal);
+  if (!ms) return;
+  ms.done = true;
+  S.xp += ms.xp;
+  const today = new Date().toDateString();
+  S.dailyXP[today] = (S.dailyXP[today]||0) + ms.xp;
+  if (e) xpPop(e, ms.xp);
+  confetti();
+  save();
+  renderAll();
+}
+
+function setFocusMilestone(goalId, milestoneId) {
+  const goal = S.goals.find(g=>g.id===goalId);
+  if (!goal) return;
+  const idx = goal.milestones.findIndex(m=>m.id===milestoneId);
+  if (idx < 0) return;
+  const m = goal.milestones[idx];
+  if (m.done) { closeChangeFocus(); return; }
+  goal.milestones.splice(idx,1);
+  const firstNotDone = goal.milestones.findIndex(x=>!x.done);
+  if (firstNotDone < 0) goal.milestones.push(m);
+  else goal.milestones.splice(firstNotDone,0,m);
+  save();
+  closeChangeFocus();
+  renderAll();
+}
+
+// ── Change focus modal ───────────────────────────────────────
+function openChangeFocus() {
+  const goal = getActiveGoal();
+  if (!goal) return;
+  const todo = goal.milestones.filter(m=>!m.done);
+  document.getElementById('cfList').innerHTML = todo.map(m => {
+    const num = goal.milestones.findIndex(x=>x.id===m.id)+1;
+    return `<div class="cf-row" onclick="setFocusMilestone('${goal.id}',${m.id})">
+      <div class="cf-num">${num}</div>
+      <div class="cf-name">${esc(m.name)}</div>
+      <span class="chip" style="flex-shrink:0;">+${m.xp}</span>
+    </div>`;
+  }).join('') || `<div class="empty-state"><p>No remaining steps. Add some in Journey →</p></div>`;
+  document.getElementById('cfOverlay').classList.add('open');
+}
+function closeChangeFocus() { document.getElementById('cfOverlay').classList.remove('open'); }
+
+// ── Stopwatch ─────────────────────────────────────────────────
+function toggleStopwatch() {
+  if (swInterval) { clearInterval(swInterval); swInterval = null; }
+  else { swInterval = setInterval(()=>{ swSeconds++; updateSwDisplay(); }, 1000); }
+  updateSwDisplay();
+}
+function updateSwDisplay() {
+  const disp = document.getElementById('swDisplay');
+  if (!disp) return;
+  const m = Math.floor(swSeconds/60), s = swSeconds%60;
+  disp.textContent = `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+  const btn = document.getElementById('swToggleBtn');
+  if (btn) btn.firstChild.textContent = swInterval ? '⏸ ' : '▶ ';
+}
+
+// ═══════════════════════════════════════════════════════════
+// JOURNEY TAB
+// ═══════════════════════════════════════════════════════════
+function renderJourney() {
+  const el = document.getElementById('journeyContent');
+  const goal = getActiveGoal();
+
+  if (!goal) {
+    el.innerHTML = `
+      <div class="sticker hero-card">
+        <div class="hero-emoji">🗺️</div>
+        <div class="display-title">No quest yet</div>
+        <p class="muted-text">Set a goal and we'll draw the road to it.</p>
+        <button class="big-btn" onclick="openQuestModal()">Set your quest</button>
+      </div>`;
+    return;
+  }
+
+  const cat = CAT[goal.category] || {icon:'🧭',color:'#999'};
+  const pct = goalPct(goal);
+  const done = goal.milestones.filter(m=>m.done).length;
+
+  let dateChip = '';
+  if (goal.targetDate) {
+    const days = Math.ceil((new Date(goal.targetDate) - new Date()) / 86400000);
+    dateChip = `<span class="chip">🎯 ${days>0?days+' days left':(days===0?'today!':'overdue')}</span>`;
+  }
+
+  el.innerHTML = `
+    <div class="sticker goal-header">
+      <div class="goal-header-cat" style="background:${cat.color}"></div>
+      <div class="goal-header-inner">
+        <div class="chip-row">
+          <span class="chip">${cat.icon} ${goal.category}</span>
+          ${dateChip}
+        </div>
+        <div class="display-title" style="margin-top:10px;">${esc(goal.title)}</div>
+        <div class="goal-progress-row">
+          <div class="goal-progress-track"><div class="goal-progress-fill" style="width:${pct}%"></div></div>
+          <span class="goal-progress-pct">${done}/${goal.milestones.length}</span>
+        </div>
+        <div class="chip-row" style="margin-top:12px;">
+          <button class="chip-btn" onclick="renameGoal()">✎ Rename</button>
+          <button class="chip-btn danger" onclick="deleteGoal()">🗑 Delete quest</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="sticker flush">
+      <svg id="journeySvg" viewBox="0 0 340 250"></svg>
+      <div class="map-note">Tap any stop to make it your current focus</div>
+      <div style="height:14px;"></div>
+    </div>
+
+    <div class="sticker">
+      <div class="display-title" style="font-size:16px;margin-bottom:6px;">The path</div>
+      <div class="ms-list" id="msList"></div>
+    </div>
+
+    <div class="sticker">
+      <div class="display-title" style="font-size:16px;margin-bottom:10px;">Add a step</div>
+      <input class="field-in" id="newStepName" placeholder="What's the next step on this quest?">
+      <div class="field-row3">
+        <input class="field-in" id="newStepTime" placeholder="Time (opt.)" style="margin-bottom:0;">
+        <select class="field-sel" id="newStepXP" style="margin-bottom:0;">
+          <option value="10">10 XP</option>
+          <option value="25" selected>25 XP</option>
+          <option value="50">50 XP</option>
+          <option value="100">100 XP</option>
+        </select>
+        <select class="field-sel" id="newStepPri" style="margin-bottom:0;">
+          <option value="high">Must do</option>
+          <option value="medium" selected>Should do</option>
+          <option value="low">Nice to do</option>
+        </select>
+      </div>
+      <button class="big-btn" onclick="addStep()">+ Add step</button>
+    </div>
+
+    <div class="section-label"><span>Your quests</span><span class="ln"></span></div>
+    <div class="quests-scroll" id="questsScroll"></div>
+  `;
+
+  renderMilestoneList(goal);
+  renderJourneyMap(goal);
+  renderQuestsScroll();
+}
+
+function renderMilestoneList(goal) {
+  const el = document.getElementById('msList');
+  if (!goal.milestones.length) {
+    el.innerHTML = `<div class="empty-state"><div class="ei">🪧</div><p>No steps yet. Add the first one below.</p></div>`;
+    return;
+  }
+  el.innerHTML = goal.milestones.map((m,i) => `
+    <div class="ms-row ${m.done?'done':''}">
+      <div class="ms-chk" onclick="toggleMilestone('${goal.id}',${m.id},event)">${m.done?'✓':i+1}</div>
+      <div class="ms-body">
+        <div class="ms-name">${esc(m.name)}</div>
+        <div class="ms-meta">
+          ${m.time ? `<span class="ms-tag">⏱ ${esc(m.time)}</span>` : ''}
+          <span class="ms-tag ${m.priority}">${PRI_LABEL[m.priority]}</span>
+          <span class="ms-tag xp">+${m.xp} XP</span>
+        </div>
+      </div>
+      <div class="ms-actions">
+        ${!m.done ? `<button class="ms-act-btn" onclick="setFocusMilestone('${goal.id}',${m.id})">🎯 Focus</button>` : ''}
+        <button class="ms-act-btn x" onclick="deleteMilestone('${goal.id}',${m.id})">✕ Remove</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+function renderQuestsScroll() {
+  const el = document.getElementById('questsScroll');
+  let html = S.goals.map(g => {
+    const cat = CAT[g.category] || {icon:'🧭',color:'#999'};
+    const pct = goalPct(g);
+    const done = g.milestones.filter(m=>m.done).length;
+    return `<div class="quest-card ${g.id===S.activeGoalId?'activeq':''}" onclick="setActiveGoal('${g.id}')">
+      <div class="quest-card-cat">${cat.icon}</div>
+      <div class="quest-card-title">${esc(g.title)}</div>
+      <div class="quest-card-bar"><div class="quest-card-bar-fill" style="width:${pct}%;background:${cat.color}"></div></div>
+      <div class="quest-card-stat">${done}/${g.milestones.length} steps</div>
+    </div>`;
+  }).join('');
+  html += `<div class="quest-card new-quest" onclick="openQuestModal()">+ New<br>Quest</div>`;
+  el.innerHTML = html;
+}
+
+// ── Journey SVG map ───────────────────────────────────────────
+function renderJourneyMap(goal) {
+  const svg = document.getElementById('journeySvg');
+  const ms = goal.milestones;
+  if (!ms.length) { svg.setAttribute('viewBox','0 0 340 100'); svg.innerHTML = `<text x="170" y="55" text-anchor="middle" fill="#9A8C76" font-size="12" font-family="Inter,sans-serif">Add steps to draw your path</text>`; return; }
+
+  const n = Math.min(ms.length, 9);
+  const W = 340, H = 250, pad = 34;
+  const step = (W-pad*2) / Math.max(n-1,1);
+  const pts = ms.slice(0,n).map((m,i)=>({x:pad+i*step, y:125+Math.sin(i*1.25)*82, m}));
+
+  let html = `<defs>
+    <linearGradient id="routeGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#3CA66B"/>
+      <stop offset="100%" stop-color="#F4BD3F"/>
+    </linearGradient>
+  </defs>`;
+
+  // background route (dashed)
+  if (pts.length > 1) {
+    let d = `M ${pts[0].x} ${pts[0].y}`;
+    for (let i=1;i<pts.length;i++) {
+      const c1x=pts[i-1].x+step*0.4, c1y=pts[i-1].y, c2x=pts[i].x-step*0.4, c2y=pts[i].y;
+      d += ` C ${c1x} ${c1y} ${c2x} ${c2y} ${pts[i].x} ${pts[i].y}`;
+    }
+    html += `<path d="${d}" fill="none" stroke="#1E2A47" stroke-width="3" stroke-dasharray="2 8" stroke-linecap="round" opacity="0.3"/>`;
+
+    const doneN = ms.filter(m=>m.done).length;
+    if (doneN > 0) {
+      let dd = `M ${pts[0].x} ${pts[0].y}`;
+      for (let i=1;i<Math.min(doneN+1,pts.length);i++) {
+        const c1x=pts[i-1].x+step*0.4, c1y=pts[i-1].y, c2x=pts[i].x-step*0.4, c2y=pts[i].y;
+        dd += ` C ${c1x} ${c1y} ${c2x} ${c2y} ${pts[i].x} ${pts[i].y}`;
+      }
+      html += `<path d="${dd}" fill="none" stroke="url(#routeGrad)" stroke-width="5" stroke-linecap="round"/>`;
+    }
+  }
+
+  pts.forEach((p,i) => {
+    const m = p.m;
+    const r = m.priority==='high' ? 20 : m.priority==='medium' ? 17 : 14;
+    const isCurrent = !m.done && ms.findIndex(x=>!x.done) === i;
+
+    if (isCurrent) {
+      html += `<circle cx="${p.x}" cy="${p.y}" r="22" fill="none" stroke="#EA5A4A" stroke-width="2.5" class="pulse-ring"/>`;
+    }
+    if (m.done) {
+      html += `<circle cx="${p.x}" cy="${p.y}" r="${r}" fill="#3CA66B" stroke="#1E2A47" stroke-width="2.5" onclick="setFocusMilestone('${goal.id}',${m.id})" style="cursor:pointer"/>`;
+      html += `<text x="${p.x}" y="${p.y+5}" text-anchor="middle" font-size="13" fill="white" font-weight="700" style="pointer-events:none">✓</text>`;
+    } else {
+      html += `<circle cx="${p.x}" cy="${p.y}" r="${r}" fill="${isCurrent?'#EA5A4A':'#FFFFFF'}" stroke="#1E2A47" stroke-width="2.5" onclick="setFocusMilestone('${goal.id}',${m.id})" style="cursor:pointer"/>`;
+      html += `<text x="${p.x}" y="${p.y+5}" text-anchor="middle" font-size="${r<17?11:13}" font-weight="700" fill="${isCurrent?'white':'#1E2A47'}" font-family="JetBrains Mono, monospace" style="pointer-events:none">${i+1}</text>`;
+    }
+
+    if (isCurrent) {
+      html += `<rect x="${p.x-38}" y="${p.y-r-28}" width="76" height="18" rx="9" fill="#1E2A47"/>`;
+      html += `<text x="${p.x}" y="${p.y-r-15}" text-anchor="middle" font-size="9" font-weight="700" fill="#FBF3E2" font-family="JetBrains Mono, monospace" style="pointer-events:none">YOU ARE HERE</text>`;
+    }
+  });
+
+  // start flag + trophy
+  html += `<text x="${pts[0].x}" y="${pts[0].y+pts[0].m.priority==='high'?5:5}" text-anchor="middle" font-size="14" dy="-32" style="pointer-events:none">🚩</text>`;
+  if (pts.length>1) {
+    const last = pts[pts.length-1];
+    html += `<text x="${last.x}" y="${last.y}" text-anchor="middle" font-size="16" dy="-30" style="pointer-events:none">${ms.every(m=>m.done)?'🏆':'🏁'}</text>`;
+  }
+
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  svg.innerHTML = html;
+}
+
+// ── Milestone CRUD ────────────────────────────────────────────
+function toggleMilestone(goalId, milestoneId, e) {
+  e && e.stopPropagation();
+  const goal = S.goals.find(g=>g.id===goalId);
+  const m = goal.milestones.find(x=>x.id===milestoneId);
+  if (!m) return;
+  m.done = !m.done;
+  const today = new Date().toDateString();
+  if (m.done) {
+    S.xp += m.xp;
+    S.dailyXP[today] = (S.dailyXP[today]||0) + m.xp;
+    if (e) xpPop(e, m.xp);
+    if (goal.milestones.every(x=>x.done)) confetti();
+  } else {
+    S.xp = Math.max(0, S.xp - m.xp);
+    S.dailyXP[today] = Math.max(0, (S.dailyXP[today]||0) - m.xp);
+  }
+  save(); renderAll();
+}
+
+function deleteMilestone(goalId, milestoneId) {
+  const goal = S.goals.find(g=>g.id===goalId);
+  const m = goal.milestones.find(x=>x.id===milestoneId);
+  if (m && m.done) S.xp = Math.max(0, S.xp - m.xp);
+  goal.milestones = goal.milestones.filter(x=>x.id!==milestoneId);
+  save(); renderAll();
+}
+
+function addStep() {
+  const goal = getActiveGoal();
+  if (!goal) return;
+  const name = document.getElementById('newStepName').value.trim();
+  if (!name) return;
+  goal.milestones.push({
+    id: Date.now(),
+    name,
+    note: '',
+    time: document.getElementById('newStepTime').value.trim(),
+    xp: parseInt(document.getElementById('newStepXP').value),
+    priority: document.getElementById('newStepPri').value,
+    done: false,
+  });
+  document.getElementById('newStepName').value = '';
+  document.getElementById('newStepTime').value = '';
+  save(); renderAll();
+}
+
+// ── Goal CRUD ───────────────────────────────────────────────
+function setActiveGoal(goalId) {
+  S.activeGoalId = goalId;
+  save(); renderAll();
+  go('focus', document.querySelectorAll('.tab')[0]);
+}
+
+function renameGoal() {
+  const goal = getActiveGoal();
+  if (!goal) return;
+  const newTitle = prompt('Rename quest:', goal.title);
+  if (newTitle && newTitle.trim()) {
+    goal.title = newTitle.trim();
+    save(); renderAll();
+  }
+}
+
+function deleteGoal() {
+  const goal = getActiveGoal();
+  if (!goal) return;
+  if (!confirm(`Delete "${goal.title}" and all its steps? This can't be undone.`)) return;
+  S.goals = S.goals.filter(g=>g.id!==goal.id);
+  S.activeGoalId = S.goals.length ? S.goals[0].id : null;
+  save(); renderAll();
+}
+
+// ── Quest modal ───────────────────────────────────────────────
+function openQuestModal() {
+  document.getElementById('qTitle').value = '';
+  document.getElementById('qDate').value = '';
+  document.getElementById('qSteps').value = '';
+  document.getElementById('questOverlay').classList.add('open');
+  setTimeout(()=>document.getElementById('qTitle').focus(), 220);
+}
+function closeQuestModal() { document.getElementById('questOverlay').classList.remove('open'); }
+document.getElementById('questOverlay').addEventListener('click', function(e){ if(e.target===this) closeQuestModal(); });
+document.getElementById('cfOverlay').addEventListener('click', function(e){ if(e.target===this) closeChangeFocus(); });
+
+function createQuest() {
+  const title = document.getElementById('qTitle').value.trim();
+  if (!title) { document.getElementById('qTitle').focus(); return; }
+  const cat = document.getElementById('qCat').value;
+  const date = document.getElementById('qDate').value;
+  const stepsRaw = document.getElementById('qSteps').value.split('\n').map(s=>s.trim()).filter(Boolean);
+
+  const milestones = stepsRaw.map((name,i) => ({
+    id: Date.now()+i,
+    name, note:'', time:'', xp:25,
+    priority: i===stepsRaw.length-1 ? 'high' : 'medium',
+    done:false,
+  }));
+
+  const goal = { id:'g'+Date.now(), title, category:cat, targetDate:date, milestones };
+  S.goals.push(goal);
+  S.activeGoalId = goal.id;
+  save();
+  closeQuestModal();
+  renderAll();
+  go('focus', document.querySelectorAll('.tab')[0]);
+}
+
+// ═══════════════════════════════════════════════════════════
+// XP POP + CONFETTI
+// ═══════════════════════════════════════════════════════════
+function xpPop(e, xp) {
+  const el = document.createElement('div');
+  el.className = 'xp-pop'; el.textContent = '+'+xp+' XP';
+  const x = (e.clientX || window.innerWidth/2) - 24;
+  const y = (e.clientY || 120) - 10;
+  el.style.left = x+'px'; el.style.top = y+'px';
+  document.body.appendChild(el);
+  setTimeout(()=>el.remove(), 870);
+}
+
+function confetti() {
+  for (let i=0;i<16;i++) {
+    setTimeout(()=>{
+      const el = document.createElement('div');
+      el.className = 'confetti-piece';
+      el.style.background = FLAG_COLORS[Math.floor(Math.random()*8)];
+      el.style.left = (15+Math.random()*70)+'vw';
+      el.style.top = (15+Math.random()*15)+'vh';
+      el.style.borderRadius = Math.random()>0.5 ? '50%' : '2px';
+      document.body.appendChild(el);
+      setTimeout(()=>el.remove(), 950);
+    }, i*45);
+  }
+}
+
+// ═══════════════════════════════════════════════════════════
+// NAV
+// ═══════════════════════════════════════════════════════════
+function go(id, el) {
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('p-'+id).classList.add('active');
+  if (el) el.classList.add('active');
+  document.getElementById('scrollContent').scrollTop = 0;
+  if (id==='stats') { renderWeekChart(); renderCatBreak(); renderHeatmap(); renderAchievements(); }
+  if (id==='journey') renderJourney();
+}
+
+// ═══════════════════════════════════════════════════════════
+// JOURNAL
+// ═══════════════════════════════════════════════════════════
+function pickMood(m, el) {
+  selMood = m;
+  document.querySelectorAll('.mood-btn').forEach(b=>b.classList.remove('sel'));
+  el.classList.add('sel');
+}
+
+function saveJournal() {
+  const txt = document.getElementById('jText').value.trim();
+  if (!txt) return;
+  const goal = getActiveGoal();
+  S.journal.unshift({
+    date: new Date().toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'}),
+    ts: Date.now(), mood: selMood||'okay', text: txt,
+    goalTitle: goal ? goal.title : '',
+    xp: S.dailyXP[new Date().toDateString()] || 0,
+  });
+  if (S.journal.length>90) S.journal = S.journal.slice(0,90);
+  save();
+  document.getElementById('jText').value = '';
+  selMood = null;
+  document.querySelectorAll('.mood-btn').forEach(b=>b.classList.remove('sel'));
+  renderPastEntries();
+  const btn = document.querySelector('#p-journal .btn-outline');
+  const orig = btn.textContent;
+  btn.textContent = '✓ Saved';
+  setTimeout(()=>{ btn.textContent = orig; }, 1500);
+}
+
+function renderPastEntries() {
+  const el = document.getElementById('pastEntries');
+  if (!S.journal.length) {
+    el.innerHTML = `<div class="empty-state"><div class="ei">📝</div><p>No entries yet. Write your first reflection above.</p></div>`;
+    return;
+  }
+  el.innerHTML = S.journal.slice(0,7).map(e => `
+    <div class="entry-item">
+      <div class="entry-top">
+        <span class="entry-mood-em">${MOOD_EM[e.mood]||'🙂'}</span>
+        <span class="entry-date">${e.date}${e.goalTitle ? ' · '+esc(e.goalTitle) : ''}</span>
+        <span class="entry-stat">⚡${e.xp}</span>
+      </div>
+      <div class="entry-text">${esc(e.text).slice(0,220)}${e.text.length>220?'…':''}</div>
+    </div>
+  `).join('');
+}
+
+// ═══════════════════════════════════════════════════════════
+// STATS CHARTS
+// ═══════════════════════════════════════════════════════════
+function renderWeekChart() {
+  const DAYS = ['M','T','W','T','F','S','S'];
+  const today = new Date(), dow = today.getDay();
+  const data = DAYS.map((_,i)=>{
+    const d = new Date(today);
+    d.setDate(today.getDate()-(dow===0?6:dow-1)+i);
+    return { l:DAYS[i], v:S.dailyXP[d.toDateString()]||0 };
+  });
+  const mx = Math.max(...data.map(d=>d.v), 50);
+  document.getElementById('weekChart').innerHTML = data.map(d=>{
+    const h = Math.max(2, (d.v/mx)*64);
+    return `<div class="bc-col">
+      <div class="bc-val">${d.v||''}</div>
+      <div class="bc-bar" style="height:${h}px;background:${d.v?'#F4BD3F':'#F2E4C9'};"></div>
+      <div class="bc-lbl">${d.l}</div>
+    </div>`;
+  }).join('');
+}
+
+function renderHeatmap() {
+  const el = document.getElementById('heatmap');
+  const today = new Date();
+  let html = '';
+  for (let i=27;i>=0;i--) {
+    const d = new Date(today); d.setDate(today.getDate()-i);
+    const xp = S.dailyXP[d.toDateString()]||0;
+    const alpha = Math.min(0.95, 0.15 + xp/150);
+    const bg = xp ? `rgba(60,166,107,${alpha})` : '#F2E4C9';
+    html += `<div class="hm-cell" style="background:${bg}" title="${d.toDateString()}: ${xp} XP"></div>`;
+  }
+  el.innerHTML = html;
+}
+
+function renderCatBreak() {
+  const byCat = {};
+  S.goals.forEach(g => {
+    if (!byCat[g.category]) byCat[g.category] = {done:0, total:0};
+    byCat[g.category].done += g.milestones.filter(m=>m.done).length;
+    byCat[g.category].total += g.milestones.length;
+  });
+  const cats = Object.keys(byCat);
+  if (!cats.length) {
+    document.getElementById('catBreak').innerHTML = `<div class="empty-state"><p>Set a quest to see progress by life area.</p></div>`;
+    return;
+  }
+  document.getElementById('catBreak').innerHTML = cats.map(cat => {
+    const {done,total} = byCat[cat];
+    const pct = total ? Math.round(done/total*100) : 0;
+    const c = CAT[cat] || {icon:'•',color:'#999'};
+    return `<div class="cat-row">
+      <span class="cat-row-icon">${c.icon}</span>
+      <span class="cat-row-name">${cat}</span>
+      <div class="cat-bar-track"><div class="cat-bar-fill" style="width:${pct}%;background:${c.color};"></div></div>
+      <span class="cat-row-stat">${done}/${total}</span>
+    </div>`;
+  }).join('');
+}
+
+function renderAchievements() {
+  const allMs = S.goals.flatMap(g=>g.milestones);
+  const doneMs = allMs.filter(m=>m.done);
+  const anyComplete = S.goals.some(g=>g.milestones.length>0 && g.milestones.every(m=>m.done));
+  const anyHalfway = S.goals.some(g=>g.milestones.length>0 && g.milestones.filter(m=>m.done).length/g.milestones.length>=0.5);
+
+  const achs = [
+    {em:'🥇',name:'First Step',desc:'Complete your first step',earned:doneMs.length>=1},
+    {em:'🔥',name:'On Fire',desc:'3-day streak',earned:computeStreak()>=3},
+    {em:'⚡',name:'Power Day',desc:'100+ XP in one day',earned:Object.values(S.dailyXP).some(v=>v>=100)},
+    {em:'🚩',name:'Halfway There',desc:'50% of a quest complete',earned:anyHalfway},
+    {em:'🏆',name:'Quest Complete',desc:'Finish an entire quest',earned:anyComplete},
+    {em:'💎',name:'Legend',desc:'Reach 1000 total XP',earned:S.xp>=1000},
+  ];
+  document.getElementById('achList').innerHTML = achs.map(a=>`
+    <div class="ach-row ${a.earned?'':'locked'}">
+      <div class="ach-em">${a.em}</div>
+      <div class="ach-info">
+        <div class="ach-name">${a.name}</div>
+        <div class="ach-desc">${a.desc}</div>
+      </div>
+      <div class="ach-badge ${a.earned?'earned':''}">${a.earned?'Earned':'Locked'}</div>
+    </div>
+  `).join('');
+}
+
+// ═══════════════════════════════════════════════════════════
+// AI ANALYSIS
+// ═══════════════════════════════════════════════════════════
+async function callAI(prompt, outId, btnId) {
+  const out = document.getElementById(outId), btn = document.getElementById(btnId);
+  btn.disabled = true;
+  out.innerHTML = `<div class="ai-box loading">✦ Thinking…</div>`;
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ model:'claude-sonnet-4-6', max_tokens:1000, messages:[{role:'user',content:prompt}] })
+    });
+    const data = await res.json();
+    const txt = data.content?.map(c=>c.text||'').join('') || 'No response.';
+    out.innerHTML = `<div class="ai-box"><div class="ai-box-label">✦ Claude</div>${esc(txt)}</div>`;
+  } catch(e) {
+    out.innerHTML = `<div class="ai-box" style="background:#FDE8E5;border-color:var(--coral);color:#B33A2D;">Connection failed. Try again.</div>`;
+  }
+  btn.disabled = false;
+}
+
+function aiDay() {
+  const goal = getActiveGoal();
+  const ms = goal ? getCurrentMilestone(goal) : null;
+  const txt = document.getElementById('jText').value || S.journal[0]?.text || '(no journal)';
+  callAI(`You're a focused, warm productivity coach. The user is working toward ONE goal at a time.
+Current quest: "${goal?goal.title:'none set'}"
+Current focus step: "${ms?ms.name:'none — quest complete or no goal'}"
+Progress: ${goal?goal.milestones.filter(m=>m.done).length:0}/${goal?goal.milestones.length:0} steps done
+XP earned today: ${S.dailyXP[new Date().toDateString()]||0} | Mood: ${selMood||'not set'}
+Journal: "${txt}"
+
+Write 3 short paragraphs: what they did well today, one honest observation about staying focused on ONE thing, and a single specific next action. No lists. Under 180 words. Warm, direct, no fluff.`,
+  'aiDayOut','aiDayBtn');
+}
+
+function aiWeek() {
+  const goal = getActiveGoal();
+  callAI(`You're a weekly coach for someone using a single-focus goal system (one quest, one path, no multitasking).
+Current quest: "${goal?goal.title:'none'}" — ${goal?goal.milestones.filter(m=>m.done).length:0}/${goal?goal.milestones.length:0} steps done
+Total XP this week: ${Object.values(S.dailyXP).reduce((s,v)=>s+v,0)} | Streak: ${computeStreak()} days
+
+2 short paragraphs: momentum built this week, and the ONE thing to prioritize next week. Concrete, honest, under 140 words.`,
+  'aiWeekOut','aiWeekBtn');
+}
+
+function aiMonth() {
+  const completedGoals = S.goals.filter(g=>g.milestones.length>0 && g.milestones.every(m=>m.done)).length;
+  callAI(`You're a monthly life-audit coach. User stats:
+Total XP: ${S.xp} | Streak: ${computeStreak()} days | Quests completed: ${completedGoals} | Active quests: ${S.goals.length}
+Journal moods recently: ${S.journal.slice(0,10).map(e=>e.mood).join(', ')||'none tracked'}
+
+3 short paragraphs: the overall arc of the month, what the moods/journal suggest, and ONE compelling focus for next month. Under 180 words.`,
+  'aiMonthOut','aiMonthBtn');
+}
+
+// ═══════════════════════════════════════════════════════════
+// BACKUP / RESTORE
+// ═══════════════════════════════════════════════════════════
+function exportData() {
+  const blob = new Blob([JSON.stringify(S, null, 2)], {type:'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = `dayquest-backup-${new Date().toISOString().slice(0,10)}.json`;
+  document.body.appendChild(a); a.click(); a.remove();
+  URL.revokeObjectURL(url);
+  const msg = document.getElementById('dataMsg');
+  msg.textContent = '✓ Backup downloaded';
+  setTimeout(()=>msg.textContent='', 2500);
+}
+
+function importData(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    try {
+      const p = JSON.parse(ev.target.result);
+      if (!Array.isArray(p.goals)) throw new Error('bad format');
+      S = { goals:p.goals||[], activeGoalId:p.activeGoalId||(p.goals[0]&&p.goals[0].id)||null, xp:p.xp||0, journal:p.journal||[], dailyXP:p.dailyXP||{} };
+      save(); renderAll();
+      const msg = document.getElementById('dataMsg');
+      msg.textContent = '✓ Backup restored';
+      setTimeout(()=>msg.textContent='', 2500);
+    } catch(err) {
+      const msg = document.getElementById('dataMsg');
+      msg.style.color = 'var(--coral)';
+      msg.textContent = '✕ Invalid backup file';
+      setTimeout(()=>{ msg.textContent=''; msg.style.color='var(--green)'; }, 2500);
+    }
+  };
+  reader.readAsText(file);
+  e.target.value = '';
+}
+
+// ═══════════════════════════════════════════════════════════
+// UTIL
+// ═══════════════════════════════════════════════════════════
+function esc(s) {
+  return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+// ═══════════════════════════════════════════════════════════
+// PWA INSTALL
+// ═══════════════════════════════════════════════════════════
+let deferredPrompt = null;
+function setupPWA() {
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
+  window.addEventListener('beforeinstallprompt', e => {
+    e.preventDefault(); deferredPrompt = e;
+    setTimeout(showInstallBanner, 3000);
+  });
+  window.addEventListener('appinstalled', () => { dismissInstall(); deferredPrompt = null; });
+  const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) && !window.navigator.standalone;
+  if (isIOS) setTimeout(showIOSBanner, 3000);
+}
+function showInstallBanner() {
+  if (localStorage.getItem('dq_installed')) return;
+  document.getElementById('installBanner').classList.remove('hidden');
+}
+function showIOSBanner() {
+  if (window.navigator.standalone || localStorage.getItem('dq_installed')) return;
+  const b = document.getElementById('installBanner');
+  b.querySelector('.install-text').innerHTML = '<strong>Install DayQuest</strong><br>Tap Share ↑ → Add to Home Screen';
+  b.querySelector('.install-btn').style.display = 'none';
+  b.classList.remove('hidden');
+}
+document.getElementById('installBtn').addEventListener('click', async () => {
+  if (!deferredPrompt) return;
+  deferredPrompt.prompt();
+  const { outcome } = await deferredPrompt.userChoice;
+  if (outcome === 'accepted') { localStorage.setItem('dq_installed','1'); dismissInstall(); }
+  deferredPrompt = null;
+});
+function dismissInstall() {
+  document.getElementById('installBanner').classList.add('hidden');
+  localStorage.setItem('dq_install_dismissed','1');
+}
+</script>
+</body>
+</html>
