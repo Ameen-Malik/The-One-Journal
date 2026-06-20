@@ -1,0 +1,24 @@
+{
+  "name": "the-one-journal",
+  "version": "1.0.0",
+  "description": "A personal ritual tracker + quest journal built to deploy as your own private app. No accounts. No SaaS. Your data belongs to you.",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Ameen-Malik/The-One-Journal.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/Ameen-Malik/The-One-Journal/issues"
+  },
+  "homepage": "https://github.com/Ameen-Malik/The-One-Journal#readme",
+  "dependencies": {
+    "@netlify/blobs": "^10.7.9"
+  }
+}
